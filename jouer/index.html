@@ -34,7 +34,7 @@
   h1,h2,h3,.gluten{font-family:"Gluten",cursive;font-weight:700;line-height:1.1;margin:0}
   p{margin:0}
   img{display:block;max-width:100%;height:auto}
-  button{font-family:inherit}
+  button{font-family:inherit;-webkit-appearance:none;appearance:none;margin:0}
   .app{flex:1;width:100%;max-width:500px;margin:0 auto;padding:10px 18px calc(84px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
   button,a,.carte{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   .haut{display:flex;justify-content:space-between;align-items:center;min-height:56px}
@@ -108,13 +108,13 @@
   .feuille{width:100%;max-width:500px;max-height:92dvh;overflow:auto;background:var(--papier) url("img/papier.jpg") center/520px;border-radius:26px 26px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;transform:translateY(30px);transition:transform .25s ease}
   .voile.on .feuille{transform:none}
   .feuille h2{color:var(--brun);font-size:1.7rem}
-  .pack{display:flex;gap:12px;align-items:center;background:var(--blanc);border:2px solid var(--bord);border-radius:18px;padding:12px}
+  .pack{display:grid;grid-template-columns:58px 1fr;gap:6px 12px;align-items:center;background:var(--blanc);border:2px solid var(--bord);border-radius:18px;padding:12px}
   .pack.mis-en-avant{border-color:var(--rose);box-shadow:0 0 0 2px var(--rose)}
-  .pack img{width:64px;border-radius:10px;flex:none}
+  .pack img{width:58px;border-radius:10px}
   .pack div{flex:1;min-width:0}
   .pack h3{font-size:1.15rem;color:var(--brun)}
   .pack p{font-size:.88rem;line-height:1.25;margin-top:2px}
-  .pack .btn{width:auto;flex:none;font-size:1rem;padding:10px 14px 8px}
+  .pack .btn{grid-column:1 / -1;font-size:1.05rem;padding:11px 14px 9px}
   .pack .btn[disabled]{background:var(--sable);box-shadow:none;cursor:default}
   .feuille .note{font-size:.8rem;color:var(--brun);text-align:center}
 
@@ -167,7 +167,9 @@
   body.clavier .haut,body.clavier #e-question .avec-cochon{display:none}
   body.clavier .app{padding-top:6px;padding-bottom:12px}
   body.clavier #e-question .grande-q .meta{margin-bottom:4px}
-  body.clavier #e-question label{display:none}
+  body.clavier #e-question label,body.clavier .retour{display:none}
+  .retour{align-self:flex-start;background:var(--blanc);border:2px solid var(--bord);border-radius:999px;color:var(--brun);font:700 .9rem "League Spartan",sans-serif;padding:7px 14px 5px;cursor:pointer;margin-top:-4px}
+  .retour:active{transform:scale(.97)}
 
   /* Sablier */
   .sablier{align-self:center;position:relative;width:190px;height:190px}
@@ -199,6 +201,7 @@
   .gagnant h2{font-size:2.2rem;margin-top:6px}
   .offre{background:var(--blanc);border:3px solid var(--rose);border-radius:var(--rayon);padding:18px;display:flex;flex-direction:column;gap:12px}
   .offre h3{color:var(--rose-fonce);font-size:1.5rem}
+  .offre .btn{font-size:1.05rem;padding:13px 14px 11px}
   .offre .rangee{display:flex;gap:12px;align-items:center}
   .offre .rangee img{width:84px;border-radius:12px;transform:rotate(-4deg);box-shadow:0 6px 14px rgba(78,51,53,.2)}
 </style>
@@ -286,6 +289,7 @@
 
   <!-- 4. Écriture secrète -->
   <section class="ecran" id="e-question">
+    <button class="retour" id="btn-retour-q">‹ Changer de question</button>
     <div class="avec-cochon">
       <img class="cochon bouge" src="img/cochons/telephone.png" alt="">
       <p class="bulle" id="q-consigne" style="flex:1"></p>
@@ -299,7 +303,6 @@
       <textarea id="reponse" maxlength="140" rows="2" placeholder="Écris ta réponse ici…" autocomplete="off" autocorrect="off" enterkeyhint="done"></textarea>
     </div>
     <button class="btn" id="btn-cacher">Cacher ma réponse et lancer le sablier</button>
-    <button class="lien" id="btn-retour-q">← Je me suis trompé(e), changer de question</button>
   </section>
 
   <!-- 5. Sablier -->
@@ -387,7 +390,7 @@
         </div>
       </div>
       <a class="btn" href="https://buy.stripe.com/cNibJ1gidbhCeClblF8og00" id="cta-boite">Précommander · 24,99 €</a>
-      <button class="btn blanc" id="cta-packs">Ou débloquer plus de cartes ici</button>
+      <button class="btn blanc" id="cta-packs">Débloquer plus de cartes</button>
     </div>
     <div class="pied">
       <button class="btn blanc" id="btn-rejouer">Rejouer</button>
@@ -402,17 +405,17 @@
     <div class="pack" data-pack="classique">
       <img src="img/dos/famille.jpg" alt="" width="560" height="560">
       <div><h3>Pack Classique</h3><p>Les 4 autres thèmes du jeu&#8239;: Famille et amis, Anecdotes, Vie quotidienne, Voyages et vacances. 48 cartes, 144 questions.</p></div>
-      <button class="btn" data-acheter="classique">2,99 €</button>
+      <button class="btn" data-acheter="classique">Débloquer · 2,99 €</button>
     </div>
     <div class="pack" data-pack="cochons">
       <img src="img/dos/cochons.jpg" alt="" width="560" height="560">
-      <div><h3>Version cochons <small>18+</small></h3><p>24 cartes osées pour les soirées entre adultes. Drôle, coquin, jamais vulgaire.</p></div>
-      <button class="btn" data-acheter="cochons">3,99 €</button>
+      <div><h3>Version cochons <small style="font-size:.8rem;background:#7A1E3E;color:#fff;border-radius:99px;padding:1px 6px;vertical-align:2px">18+</small></h3><p>24 cartes osées pour les soirées entre adultes. Drôle, coquin, jamais vulgaire.</p></div>
+      <button class="btn" data-acheter="cochons">Débloquer · 3,99 €</button>
     </div>
     <div class="pack" data-pack="tout">
       <img src="img/couvercle.jpg" alt="" width="720" height="720">
       <div><h3>Tout débloquer</h3><p>Pack Classique et Version cochons&#8239;: 72 cartes en plus.</p></div>
-      <button class="btn" data-acheter="tout">5,99 €</button>
+      <button class="btn" data-acheter="tout">Débloquer · 5,99 €</button>
     </div>
     <p class="note">Paiement unique et sécurisé. Les cartes restent débloquées sur ce téléphone, dans ce navigateur.</p>
     <button class="lien" id="btn-packs-fermer">Plus tard</button>
@@ -819,7 +822,7 @@ function victoire(eq){
   const minutes = Math.round((Date.now() - debutPartie) / 60000);
   suivre("duree-" + (minutes < 10 ? "moins-10min" : minutes < 20 ? "10-20min" : minutes < 30 ? "20-30min" : "plus-30min"));
   finieEnvoyee = true;
-  $("f-gagnant").textContent = fine(eq.nom + " gagne !");
+  $("f-gagnant").textContent = fine("Victoire pour " + eq.nom + " !");
   $("f-gagnant").style.color = eq.couleur;
   $("f-detail").textContent = "Question finale réussie avec " + eq.points + " points au compteur.";
   dessinerScores("scores-fin", false);
