@@ -299,6 +299,7 @@
       <textarea id="reponse" maxlength="140" rows="2" placeholder="Écris ta réponse ici…" autocomplete="off" autocorrect="off" enterkeyhint="done"></textarea>
     </div>
     <button class="btn" id="btn-cacher">Cacher ma réponse et lancer le sablier</button>
+    <button class="lien" id="btn-retour-q">← Je me suis trompé(e), changer de question</button>
   </section>
 
   <!-- 5. Sablier -->
@@ -714,6 +715,18 @@ if(vv){ vv.addEventListener("resize", majClavier); }
 $("reponse").addEventListener("focus", () => setTimeout(majClavier, 350));
 $("reponse").addEventListener("blur", () => setTimeout(() => document.body.classList.remove("clavier"), 150));
 $("reponse").addEventListener("keydown", e => { if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); $("btn-cacher").click(); } });
+
+/* Retour à la carte : la cible a touché la mauvaise question */
+$("btn-retour-q").addEventListener("click", () => {
+  suivre("retour-question");
+  tours = Math.max(0, tours - 1);
+  $("reponse").value = ""; $("reponse").blur(); document.body.classList.remove("clavier");
+  document.querySelectorAll(".ligne-q").forEach(b => b.classList.remove("choisie"));
+  $("tour-consigne").textContent = enFinale
+    ? "Question finale : la cible lit le niveau 3 à voix haute."
+    : "Cible : choisis un niveau et lis la question à voix haute.";
+  montrer("e-carte");
+});
 
 $("btn-cacher").addEventListener("click", () => {
   if(support === "tel" && !$("reponse").value.trim()){
