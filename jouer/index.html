@@ -539,7 +539,7 @@ const THEMES = {
 };
 /* Liens de paiement Stripe des packs. Vide = pas encore en vente : le clic est compté et on affiche « Bientôt ».
    Redirection après paiement à régler dans Stripe : https://commecochons.com/jouer/?debloque=classique (ou cochons, ou tout) */
-const LIENS_PACKS = {classique: "", cochons: "", tout: ""};
+const LIENS_PACKS = {classique: "https://buy.stripe.com/14AeVd1njfxS1Pz89t8og01", cochons: "https://buy.stripe.com/eVqbJ14zv3PagKtahB8og02", tout: "https://buy.stripe.com/fZu5kD6HDdpK79TfBV8og03"};
 
 /* Packs débloqués, gardés dans ce navigateur */
 function packsDebloques(){ try{ return JSON.parse(localStorage.getItem("cc_packs") || "[]"); }catch(e){ return []; } }
