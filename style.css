@@ -277,4 +277,9 @@ footer a{margin:0 10px}
 .essai h3{color:var(--rose-fonce);margin:0 0 .2em}
 .essai p{margin:0;color:var(--texte-doux)}
 .essai .btn{flex:none;margin-left:auto}
+.essai-cochons{margin-top:16px;border-color:#7A1E3E}
+.essai-cochons img{border-radius:14px;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+.essai-cochons h3{color:#7A1E3E}
+.essai-cochons .btn{background:#7A1E3E}
+.pastille-18{display:inline-block;font-size:.75em;background:#7A1E3E;color:#fff;border-radius:99px;padding:0 .45em;vertical-align:.15em}
 @media(max-width:700px){.essai{flex-direction:column;text-align:center;padding:18px}.essai .btn{margin:0 auto}}

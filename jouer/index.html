@@ -426,7 +426,7 @@
   <div class="feuille" style="text-align:center">
     <img src="img/dos/cochons.jpg" alt="" width="560" height="560" style="width:150px;margin:0 auto;border-radius:14px">
     <h2 id="age-titre">Version cochons : 18 ans et plus</h2>
-    <p>Ces questions parlent de séduction, de vie amoureuse et de petits secrets coquins. Tous les joueurs ont-ils 18 ans ou plus&#8239;?</p>
+    <p id="age-texte">Ces questions parlent de séduction, de vie amoureuse et de petits secrets coquins. Tous les joueurs ont-ils 18 ans ou plus&#8239;?</p>
     <button class="btn" id="btn-age-oui">Oui, on est tous majeurs</button>
     <button class="lien" id="btn-age-non">Non, on garde la version classique</button>
   </div>
@@ -553,7 +553,9 @@ function debloquer(pack){
   try{ localStorage.setItem("cc_packs", JSON.stringify([...p])); }catch(e){}
 }
 const estLibre = t => !THEMES[t].pack || packsDebloques().includes(THEMES[t].pack);
-let themesChoisis = ["gouts"], ageConfirme = false;
+let themesChoisis = ["gouts"], ageConfirme = false, ageContexte = "theme";
+let offreEpuiseeVue = false, bonusFait = false, carteBonus = false;
+const TOUR_BONUS = 4; // la carte bonus 18+ arrive au 5e tour
 const COULEURS = ["#BF6B9D", "#4D7AB1", "#347C3A", "#B79D6A", "#5D468A", "#634346"];
 const NOMS_DEFAUT = ["Les Cochons roses", "Les Groins bleus", "Les Truffes vertes", "Les Jambons dorés", "Les Porcelets violets", "Les Lardons"];
 const COCHONS_BRAVO = ["amoureux-3", "amoureux-4", "musique-2", "basket-2"];
@@ -630,6 +632,8 @@ function piocher(){
       const n = pioche.length, tout = packsDebloques().includes("classique");
       $("bandeau-epuise").textContent = "Vous avez vu les " + n + " cartes de vos thèmes, on les remélange." + (tout ? "" : " Débloquez d'autres thèmes pour varier les questions.");
       $("bandeau-epuise").hidden = false; suivre("cartes-epuisees");
+      const reste = ["classique", "cochons"].some(k => !packsDebloques().includes(k));
+      if(reste && !offreEpuiseeVue){ offreEpuiseeVue = true; setTimeout(() => ouvrirPacks(packsDebloques().includes("classique") ? "cochons" : "classique"), 900); }
     }
   }
   carteCourante = pioche.pop();
@@ -644,7 +648,18 @@ function debutTour(){
   $("tour-titre").textContent = fine("À vous, " + eq.nom + " !");
   $("tour-titre").style.color = eq.couleur;
   $("bandeau-finale").hidden = !enFinale;
-  piocher();
+  if(!bonusFait && tours >= TOUR_BONUS && !estLibre("cochons")){
+    bonusFait = true;
+    if(!ageConfirme) return demanderAge("bonus");
+    carteBonus = true;
+  }
+  if(carteBonus){
+    carteBonus = false;
+    carteCourante = {t: "cochons", i: Math.floor(Math.random() * COCHONS.length)};
+    $("bandeau-epuise").textContent = "🎁 Carte bonus offerte : une carte de la Version cochons (18+). Les 23 autres sont à débloquer.";
+    $("bandeau-epuise").hidden = false;
+    suivre("carte-bonus-cochons");
+  } else piocher();
   const c = carteTxt(), th = THEMES[carteCourante.t];
   $("carte-dos").src = "img/dos/" + carteCourante.t + ".jpg";
   $("carte-dos").alt = "Dos de carte " + th.nom;
@@ -846,7 +861,7 @@ $("btn-go").addEventListener("click", () => {
   suivre("mode-" + (support === "tel" ? "telephone" : "papier"));
   suivre("objectif-" + objectif);
   themesChoisis.forEach(t => suivre("theme-joue-" + t));
-  tours = 0; debutPartie = Date.now(); finieEnvoyee = false;
+  tours = 0; debutPartie = Date.now(); finieEnvoyee = false; bonusFait = false; carteBonus = false; offreEpuiseeVue = false;
   debutTour();
 });
 $("btn-quitter").addEventListener("click", () => {
@@ -885,12 +900,29 @@ function toucherTheme(cle){
   if(themesChoisis.includes(cle)){
     if(themesChoisis.length > 1) themesChoisis = themesChoisis.filter(t => t !== cle);
   } else if(cle === "cochons" && !ageConfirme){
-    return $("voile-age").classList.add("on");
+    return demanderAge("theme");
   } else themesChoisis.push(cle);
   dessinerThemes();
 }
-$("btn-age-oui").addEventListener("click", () => { ageConfirme = true; suivre("age-confirme"); $("voile-age").classList.remove("on"); toucherTheme("cochons"); });
-$("btn-age-non").addEventListener("click", () => $("voile-age").classList.remove("on"));
+const TEXTES_AGE = {
+  theme: ["Version cochons : 18 ans et plus", "Ces questions parlent de séduction, de vie amoureuse et de petits secrets coquins. Tous les joueurs ont-ils 18 ans ou plus\u202f?", "Oui, on est tous majeurs", "Non, on garde la version classique"],
+  bonus: ["🎁 Carte bonus 18+", "On vous offre une carte de la Version cochons : séduction, vie amoureuse et petits secrets. Tous les joueurs ont-ils 18 ans ou plus\u202f?", "Oui, on la veut", "Non merci, on continue"]
+};
+function demanderAge(contexte){
+  ageContexte = contexte;
+  const [titre, texte, oui, non] = TEXTES_AGE[contexte];
+  $("age-titre").textContent = titre; $("age-texte").textContent = texte;
+  $("btn-age-oui").textContent = oui; $("btn-age-non").textContent = non;
+  $("voile-age").classList.add("on");
+}
+$("btn-age-oui").addEventListener("click", () => {
+  ageConfirme = true; suivre("age-confirme-" + ageContexte); $("voile-age").classList.remove("on");
+  if(ageContexte === "bonus"){ carteBonus = true; debutTour(); } else toucherTheme("cochons");
+});
+$("btn-age-non").addEventListener("click", () => {
+  $("voile-age").classList.remove("on");
+  if(ageContexte === "bonus"){ suivre("bonus-refuse"); debutTour(); }
+});
 
 /* ===== Packs ===== */
 function ouvrirPacks(focus){
