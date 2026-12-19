@@ -205,6 +205,10 @@
   .offre .rangee{display:flex;gap:12px;align-items:center}
   .offre .rangee img{width:84px;border-radius:12px;transform:rotate(-4deg);box-shadow:0 6px 14px rgba(78,51,53,.2)}
   [hidden]{display:none!important}
+  #form-retrouver{display:flex;flex-direction:column;gap:12px}
+  #form-retrouver label{font-weight:700}
+  #form-retrouver input{font:500 1.05rem "League Spartan",sans-serif;color:var(--brun);background:var(--blanc);border:2px solid var(--bord);border-radius:14px;padding:13px 14px;width:100%;box-sizing:border-box}
+  #retrouver-message{font-weight:600}
   #bloc-regles summary{font-family:"Gluten",cursive;font-weight:600;font-size:1.25rem;color:var(--brun);cursor:pointer}
   #bloc-regles[open] summary{margin-bottom:12px}
   .pack.vedette{border:3px solid var(--rose)}
@@ -430,8 +434,23 @@
       <div><h3>Version cochons <small style="font-size:.8rem;background:#7A1E3E;color:#fff;border-radius:99px;padding:1px 6px;vertical-align:2px">18+</small></h3><p>24 cartes osées pour les soirées entre adultes. Drôle, coquin, jamais vulgaire.</p></div>
       <button class="btn" data-acheter="cochons">Débloquer · 3,99 €</button>
     </div>
-    <p class="note">Paiement unique et sécurisé. Les cartes restent débloquées sur ce téléphone, dans ce navigateur.</p>
+    <p class="note">Paiement unique et sécurisé. Les cartes s'ouvrent dans ce navigateur.</p>
+    <button class="lien" id="btn-retrouver">Déjà acheté&#8239;? Retrouver mes cartes</button>
     <button class="lien" id="btn-packs-fermer">Plus tard</button>
+  </div>
+</div>
+
+<div class="voile" id="voile-retrouver" role="dialog" aria-modal="true" aria-labelledby="retrouver-titre">
+  <div class="feuille">
+    <h2 id="retrouver-titre">Retrouver mes cartes</h2>
+    <form id="form-retrouver" novalidate>
+      <p>Entrez l'e-mail utilisé pour le paiement. On vous envoie un lien à ouvrir sur ce téléphone.</p>
+      <label for="retrouver-email">Votre e-mail</label>
+      <input id="retrouver-email" type="email" autocomplete="email" inputmode="email" maxlength="254" required>
+      <button class="btn" id="btn-retrouver-envoyer" type="submit">Recevoir mon lien</button>
+    </form>
+    <p id="retrouver-message" role="status" hidden></p>
+    <button class="lien" id="btn-retrouver-fermer">Fermer</button>
   </div>
 </div>
 
@@ -962,6 +981,50 @@ document.querySelectorAll("[data-acheter]").forEach(b => b.addEventListener("cli
   if(LIENS_PACKS[pack]) location.href = LIENS_PACKS[pack];
   else toast("telephone", "Bientôt !");
 }));
+
+/* ===== Retrouver un achat (fonction netlify/functions/retrouver.mjs) ===== */
+const MAIL_AIDE = "henry.schaer.mavrina@gmail.com";
+function messageRetrouver(texte){ $("retrouver-message").textContent = fine(texte); $("retrouver-message").hidden = !texte; }
+function ouvrirRetrouver(texte){
+  $("voile-packs").classList.remove("on");
+  $("form-retrouver").hidden = false; messageRetrouver(texte || "");
+  $("voile-retrouver").classList.add("on");
+}
+$("btn-retrouver").addEventListener("click", () => { suivre("retrouver-ouvert"); ouvrirRetrouver(); });
+$("btn-retrouver-fermer").addEventListener("click", () => $("voile-retrouver").classList.remove("on"));
+$("form-retrouver").addEventListener("submit", async e => {
+  e.preventDefault();
+  const champ = $("retrouver-email"), b = $("btn-retrouver-envoyer");
+  champ.value = champ.value.trim();
+  if(!champ.value || !champ.checkValidity()){ messageRetrouver("Vérifiez l'adresse e-mail, par exemple nom@exemple.fr."); champ.focus(); return; }
+  b.disabled = true; b.textContent = "Envoi…"; messageRetrouver("");
+  try{
+    const r = await fetch("/api/retrouver", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({email: champ.value})});
+    if(r.ok){
+      suivre("retrouver-demande");
+      $("form-retrouver").hidden = true;
+      messageRetrouver("Si un pack a été acheté avec cette adresse, le lien arrive dans quelques minutes. Regardez aussi dans les indésirables. Rien reçu ? Écrivez-nous : " + MAIL_AIDE);
+    } else if(r.status === 429) messageRetrouver("Trop d'essais d'un coup. Attendez une minute, puis recommencez.");
+    else messageRetrouver("L'envoi n'a pas marché. Écrivez-nous avec votre reçu : " + MAIL_AIDE);
+  }catch(err){ messageRetrouver("Pas de connexion. Vérifiez le réseau, puis recommencez."); }
+  b.disabled = false; b.textContent = "Recevoir mon lien";
+});
+/* Lien reçu par e-mail : #recup=jeton (après #, le jeton n'apparaît ni dans les journaux ni dans les statistiques) */
+async function lireRecup(){
+  const m = location.hash.match(/^#recup=([\w.-]+)$/);
+  if(!m) return;
+  history.replaceState(null, "", location.pathname);
+  try{
+    const r = await fetch("/api/retrouver?jeton=" + encodeURIComponent(m[1])), d = await r.json();
+    if(!r.ok) return ouvrirRetrouver(d.raison === "lien" ? "Ce lien a expiré. Demandez-en un nouveau, c'est gratuit." : "Le lien n'a pas pu être vérifié. Réessayez dans un instant.");
+    d.packs.forEach(debloquer); dessinerThemes(); suivre("retrouver-reussi");
+    $("voile-retrouver").classList.remove("on");
+    toast("amoureux-3", "Cartes retrouvées !");
+  }catch(err){ ouvrirRetrouver("Pas de connexion. Vérifiez le réseau, puis rouvrez le lien reçu par e-mail."); }
+}
+lireRecup();
+window.addEventListener("hashchange", lireRecup);
+if(new URLSearchParams(location.search).has("retrouver")) ouvrirRetrouver();
 
 /* Lien direct vers les packs : ?packs=classique | cochons | tout */
 (() => {
