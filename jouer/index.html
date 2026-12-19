@@ -435,7 +435,7 @@
       <button class="btn" data-acheter="cochons">Débloquer · 3,99 €</button>
     </div>
     <p class="note">Paiement unique et sécurisé. Les cartes s'ouvrent dans ce navigateur.</p>
-    <button class="lien" id="btn-retrouver">Déjà acheté&#8239;? Retrouver mes cartes</button>
+    <button class="lien" id="btn-retrouver">Déjà acheté ou contributeur Ulule&#8239;? Retrouver mes cartes</button>
     <button class="lien" id="btn-packs-fermer">Plus tard</button>
   </div>
 </div>
@@ -445,6 +445,7 @@
     <h2 id="retrouver-titre">Retrouver mes cartes</h2>
     <form id="form-retrouver" novalidate>
       <p>Entrez l'e-mail utilisé pour le paiement. On vous envoie un lien à ouvrir sur ce téléphone.</p>
+      <p><strong>Vous avez soutenu le jeu sur Ulule&#8239;?</strong> Toutes les cartes vous sont offertes. Entrez l'e-mail de votre compte Ulule.</p>
       <label for="retrouver-email">Votre e-mail</label>
       <input id="retrouver-email" type="email" autocomplete="email" inputmode="email" maxlength="254" required>
       <button class="btn" id="btn-retrouver-envoyer" type="submit">Recevoir mon lien</button>
@@ -1003,7 +1004,7 @@ $("form-retrouver").addEventListener("submit", async e => {
     if(r.ok){
       suivre("retrouver-demande");
       $("form-retrouver").hidden = true;
-      messageRetrouver("Si un pack a été acheté avec cette adresse, le lien arrive dans quelques minutes. Regardez aussi dans les indésirables. Rien reçu ? Écrivez-nous : " + MAIL_AIDE);
+      messageRetrouver("Si cette adresse a servi à acheter un pack ou à nous soutenir sur Ulule, le lien arrive dans quelques minutes. Regardez aussi dans les indésirables. Rien reçu ? Écrivez-nous : " + MAIL_AIDE);
     } else if(r.status === 429) messageRetrouver("Trop d'essais d'un coup. Attendez une minute, puis recommencez.");
     else messageRetrouver("L'envoi n'a pas marché. Écrivez-nous avec votre reçu : " + MAIL_AIDE);
   }catch(err){ messageRetrouver("Pas de connexion. Vérifiez le réseau, puis recommencez."); }
