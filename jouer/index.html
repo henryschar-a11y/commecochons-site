@@ -982,7 +982,7 @@ document.querySelectorAll("[data-acheter]").forEach(b => b.addEventListener("cli
   else toast("telephone", "Bientôt !");
 }));
 
-/* ===== Retrouver un achat (fonction netlify/functions/retrouver.mjs) ===== */
+/* ===== Retrouver un achat (scénario n8n « Comme cochons · Retrouver mes cartes », relayé par netlify.toml) ===== */
 const MAIL_AIDE = "henry.schaer.mavrina@gmail.com";
 function messageRetrouver(texte){ $("retrouver-message").textContent = fine(texte); $("retrouver-message").hidden = !texte; }
 function ouvrirRetrouver(texte){
