@@ -204,6 +204,11 @@
   .offre .btn{font-size:1.05rem;padding:13px 14px 11px}
   .offre .rangee{display:flex;gap:12px;align-items:center}
   .offre .rangee img{width:84px;border-radius:12px;transform:rotate(-4deg);box-shadow:0 6px 14px rgba(78,51,53,.2)}
+  [hidden]{display:none!important}
+  #bloc-regles summary{font-family:"Gluten",cursive;font-weight:600;font-size:1.25rem;color:var(--brun);cursor:pointer}
+  #bloc-regles[open] summary{margin-bottom:12px}
+  .pack.vedette{border:3px solid var(--rose)}
+  @media(max-height:760px){.accueil-titre img.dos{width:min(60vw,220px)}}
 </style>
 <script src="/mesure.js"></script>
 <script data-goatcounter="https://henyririx.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
@@ -221,9 +226,15 @@
     <div class="accueil-titre">
       <img class="dos" src="img/couvercle.jpg" alt="Couvercle de la boîte ...Comme cochons : Tes proches te connaissent-ils vraiment ?" width="720" height="720">
     </div>
-    <p class="accroche">La version gratuite, à jouer avec un seul téléphone</p>
-    <div class="bloc">
-      <h3 style="color:var(--brun);font-size:1.45rem;margin-bottom:12px">Comment on joue&#8239;?</h3>
+    <p class="accroche">Un téléphone, deux équipes, c'est parti&#8239;!</p>
+    <div class="pied">
+      <button class="btn" id="btn-commencer">Lancer une partie gratuite</button>
+      <button class="btn blanc" id="btn-voir-packs">Voir les packs, dès 2,99 €</button>
+      <a class="lien" href="/#offres">Découvrir le jeu en boîte (60 cartes)</a>
+      <a class="lien" href="#cookies" data-cookies style="font-size:.85rem;opacity:.8">Gérer les cookies</a>
+    </div>
+    <details class="bloc" id="bloc-regles">
+      <summary>Comment on joue&#8239;?</summary>
       <ol class="regles">
         <li>Formez <b>au moins 2 équipes</b>. À chaque tour, un joueur devient <b>la cible</b>, chacun son tour.</li>
         <li>La cible tire une carte, choisit un niveau (1, 2 ou 3 points), lit la question et <b>écrit sa réponse en secret</b>.</li>
@@ -231,12 +242,7 @@
         <li>Raté&#8239;? Les adversaires ont une <b>deuxième chance</b> : +1 s'ils trouvent, −1 sinon.</li>
         <li>La première équipe à <b>20 points</b> doit encore réussir une question de <b>niveau 3</b> pour gagner.</li>
       </ol>
-    </div>
-    <div class="pied">
-      <button class="btn" id="btn-commencer">Lancer une partie</button>
-      <a class="lien" href="/#offres">Découvrir le jeu en boîte (60 cartes)</a>
-      <a class="lien" href="#cookies" data-cookies style="font-size:.85rem;opacity:.8">Gérer les cookies</a>
-    </div>
+    </details>
   </section>
 
   <!-- 2. Réglages -->
@@ -259,7 +265,7 @@
 
     <h3 style="color:var(--brun);font-size:1.25rem">Thèmes <small style="font:600 .85rem 'League Spartan',sans-serif">(touche pour choisir)</small></h3>
     <div class="themes" id="themes"></div>
-    <button class="btn blanc petit" id="btn-packs" style="align-self:center">🔓 Débloquer plus de cartes</button>
+    <button class="btn blanc petit" id="btn-packs" style="align-self:center">🔓 Tout débloquer · 5,99 €</button>
 
     <div class="pied">
       <button class="btn" id="btn-go">C'est parti&#8239;!</button>
@@ -383,16 +389,21 @@
       <p id="f-detail" style="font-weight:600"></p>
     </div>
     <div class="scores" id="scores-fin"></div>
+    <div class="offre" id="offre-packs">
+      <h3>On continue&#8239;?</h3>
+      <p>72 cartes de plus&#8239;: 4 nouveaux thèmes et la Version cochons 18+. <b>5,99 €</b>, une seule fois, jouable tout de suite.</p>
+      <button class="btn" id="cta-packs">Tout débloquer · 5,99 €</button>
+    </div>
     <div class="offre">
       <div class="rangee">
         <img src="img/couvercle.jpg" alt="La boîte ...Comme cochons" width="720" height="720">
         <div>
-          <h3>Envie de la suite&#8239;?</h3>
+          <h3>À offrir ou à garder</h3>
           <p>Le jeu en boîte : <b>60 cartes, 180 questions, 5 thèmes</b> et un vrai sablier. <b>24,99 €</b>, livraison offerte.</p>
         </div>
       </div>
-      <a class="btn" href="https://buy.stripe.com/cNibJ1gidbhCeClblF8og00" id="cta-boite">Précommander · 24,99 €</a>
-      <button class="btn blanc" id="cta-packs">Débloquer plus de cartes</button>
+      <a class="btn blanc" href="https://buy.stripe.com/cNibJ1gidbhCeClblF8og00" id="cta-boite">Précommander · 24,99 €</a>
+      
     </div>
     <div class="pied">
       <button class="btn blanc" id="btn-rejouer">Rejouer</button>
@@ -404,6 +415,11 @@
 <div class="voile" id="voile-packs" role="dialog" aria-modal="true" aria-labelledby="packs-titre">
   <div class="feuille">
     <h2 id="packs-titre">Plus de cartes, plus de révélations</h2>
+    <div class="pack vedette" data-pack="tout">
+      <img src="img/couvercle.jpg" alt="" width="720" height="720">
+      <div><h3>Tout débloquer</h3><p><b>0,99 € de moins que les deux packs séparés.</b> Pack Classique et Version cochons&#8239;: 72 cartes en plus.</p></div>
+      <button class="btn" data-acheter="tout">Débloquer · 5,99 €</button>
+    </div>
     <div class="pack" data-pack="classique">
       <img src="img/dos/famille.jpg" alt="" width="560" height="560">
       <div><h3>Pack Classique</h3><p>Les 4 autres thèmes du jeu&#8239;: Famille et amis, Anecdotes, Vie quotidienne, Voyages et vacances. 48 cartes, 144 questions.</p></div>
@@ -413,11 +429,6 @@
       <img src="img/dos/cochons.jpg" alt="" width="560" height="560">
       <div><h3>Version cochons <small style="font-size:.8rem;background:#7A1E3E;color:#fff;border-radius:99px;padding:1px 6px;vertical-align:2px">18+</small></h3><p>24 cartes osées pour les soirées entre adultes. Drôle, coquin, jamais vulgaire.</p></div>
       <button class="btn" data-acheter="cochons">Débloquer · 3,99 €</button>
-    </div>
-    <div class="pack" data-pack="tout">
-      <img src="img/couvercle.jpg" alt="" width="720" height="720">
-      <div><h3>Tout débloquer</h3><p>Pack Classique et Version cochons&#8239;: 72 cartes en plus.</p></div>
-      <button class="btn" data-acheter="tout">Débloquer · 5,99 €</button>
     </div>
     <p class="note">Paiement unique et sécurisé. Les cartes restent débloquées sur ce téléphone, dans ce navigateur.</p>
     <button class="lien" id="btn-packs-fermer">Plus tard</button>
@@ -897,7 +908,7 @@ function dessinerThemes(){
     box.appendChild(b);
   });
   const tout = ["classique", "cochons"].every(p => packsDebloques().includes(p));
-  $("btn-packs").hidden = tout;
+  $("btn-packs").hidden = $("btn-voir-packs").hidden = $("offre-packs").hidden = tout;
 }
 function toucherTheme(cle){
   if(!estLibre(cle)){ suivre("theme-verrouille-" + cle); return ouvrirPacks(THEMES[cle].pack); }
@@ -940,8 +951,9 @@ function ouvrirPacks(focus){
   });
   $("voile-packs").classList.add("on");
 }
-$("btn-packs").addEventListener("click", () => ouvrirPacks());
-$("cta-packs").addEventListener("click", () => ouvrirPacks());
+$("btn-packs").addEventListener("click", () => ouvrirPacks("tout"));
+$("btn-voir-packs").addEventListener("click", () => ouvrirPacks("tout"));
+$("cta-packs").addEventListener("click", () => ouvrirPacks("tout"));
 $("btn-packs-fermer").addEventListener("click", () => $("voile-packs").classList.remove("on"));
 document.querySelectorAll(".voile").forEach(v => v.addEventListener("click", e => { if(e.target === v) v.classList.remove("on"); }));
 document.querySelectorAll("[data-acheter]").forEach(b => b.addEventListener("click", () => {
@@ -951,11 +963,19 @@ document.querySelectorAll("[data-acheter]").forEach(b => b.addEventListener("cli
   else toast("telephone", "Bientôt !");
 }));
 
+/* Lien direct vers les packs : ?packs=classique | cochons | tout */
+(() => {
+  const p = new URLSearchParams(location.search).get("packs");
+  dessinerThemes();
+  if(["classique", "cochons", "tout"].includes(p)) ouvrirPacks(p);
+})();
+
 /* Retour de paiement : ?debloque=classique | cochons | tout */
 (() => {
   const pack = new URLSearchParams(location.search).get("debloque");
   if(!["classique", "cochons", "tout"].includes(pack)) return;
   debloquer(pack);
+  dessinerThemes();
   suivre("pack-debloque-" + pack);
   history.replaceState(null, "", location.pathname);
   setTimeout(() => toast("amoureux-3", "Débloqué !"), 400);

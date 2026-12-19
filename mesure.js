@@ -102,6 +102,10 @@
     if (c === "oui") evenementsDePage();
     if (c === null) { couper(); afficher(); }
     document.querySelectorAll("[data-cookies]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); afficher(); }));
+    document.querySelectorAll("[data-pack-direct]").forEach(a => a.addEventListener("click", () => {
+      const id = "pack_" + a.dataset.packDirect, prix = Number(a.dataset.prix);
+      window.mesurer("begin_checkout", { currency: "EUR", value: prix, items: [{ item_id: id, item_name: id, price: prix, quantity: 1 }] });
+    }));
     document.querySelectorAll("[data-offre]").forEach(a => a.addEventListener("click", () => {
       if (/stripe\.com/.test(a.href)) window.mesurer("begin_checkout", { currency: "EUR", value: 24.99, items: [{ item_id: "pratique", item_name: "Comme cochons Pratique", price: 24.99, quantity: 1 }] });
     }));
